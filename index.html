@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily GA Updates</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f7fc; margin: 0; padding: 20px; text-align: center; }
+    h1 { color: #0056b3; }
+    .update { background: #fff; border-left: 6px solid #0056b3; margin: 10px auto; padding: 15px; width: 90%; max-width: 700px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: left; }
+    .date { font-weight: bold; color: #ff6600; }
+  </style>
+</head>
+<body>
+  <h1>📅 Daily GA Updates</h1>
+  <div id="updates">Loading updates...</div>
+  <script>
+    async function loadUpdates() {
+      const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwVEj3XFmnS8nunmXcoPZx7Jq-jj5xl3p8HZkdAPnJW727FgT3_ZzQLOtlYLK3krQ2KlEGVH7EHmf1/pub?output=csv";
+      try {
+        let res = await fetch(sheetUrl);
+        let csv = await res.text();
+        let rows = csv.trim().split('\n').slice(1);
+        if (rows.length === 0) {
+          document.getElementById("updates").innerText = "No updates available yet.";
+          return;
+        }
+
+        document.getElementById("updates").innerHTML = "";
+        rows.reverse().forEach(line => {
+          let [date, update] = line.split(',')
+          let div = document.createElement("div");
+          div.className = "update";
+          div.innerHTML = `<div class="date">${date}</div><div>${update}</div>`;
+          document.getElementById("updates").appendChild(div);
+        });
+      } catch (err) {
+        document.getElementById("updates").innerText = "❌ Failed to load updates.";
+      }
+    }
+    loadUpdates();
+  </script>
+</body>
+</html>
